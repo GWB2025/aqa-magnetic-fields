@@ -1,2 +1,44 @@
-# aqa-magnetic-fields
-AQA A-level Physics 7408, section 3.7.5. Illustrated study guide, three narrated films, simulations for practicals 10 and 11, and a 30-mark practice paper with worked answers.
+# Magnetic fields
+
+An offline study pack for **AQA A-level Physics 7408, section 3.7.5**. Three one-minute films introduce six topics. The 16-page guide develops the calculations, and the interactive lab lets you test predictions for required practicals 10 and 11.
+
+## Start here
+
+1. [Download the study pack as a ZIP](https://github.com/GWB2025/aqa-magnetic-fields/archive/refs/heads/main.zip) and extract the whole folder.
+2. Open **Start-Here.html** in your browser. Keep the videos, lab and PDF alongside it so that the links work.
+3. Watch a film, work through the corresponding pages and try the self-check before revealing the answer.
+
+The films have on-screen captions and AI narration using the Frederick Surrey voice from [ElevenLabs](https://elevenlabs.io/). Each transcript is available below its film. The lessons work offline without installation. External resources need an internet connection.
+
+## Study sessions
+
+| Film | Topics | Guide |
+| --- | --- | --- |
+| [1 · Forces and charges](01-Forces-and-Charges.mp4) | Forces on wires, Fleming’s left-hand rule and circular particle paths | pp. 2–3 |
+| [2 · Flux and induction](02-Flux-and-Induction.mp4) | Flux linkage, search coils, Faraday’s law and generators | pp. 4–5 |
+| [3 · AC and transformers](03-AC-and-Transformers.mp4) | Oscilloscope traces, RMS values and transmission losses | pp. 6–7 |
+
+[Open the study guide](Magnetic-Fields-Study-Guide.pdf) for the practical worksheets on pages 8–9 and quick check answers on page 10. Allow 35 minutes for the **30-mark practice paper** on pages 11–12. The worked mark scheme follows on pages 13–14. The final two pages cover fluxgate magnetometers and a formula sheet.
+
+## Two experiments to try
+
+Open **Magnetic-Fields-Lab.html** locally. Choose **Record reading** to build a table and export your results as CSV before closing or reloading the page.
+
+- **Practical 10 · Force on a wire.** Set the field to 250 mT and the active length to 100 mm. Compare +2 A with −2 A. What does the sign of the balance change tell you about the force on the wire?
+- **Practical 11 · Search coil.** Compare 60° and 120° at a fixed field amplitude and frequency. Look at the peak-to-peak voltage and then at the sign of the waveform at the same phase. Switch to the rotating coil and find the point where the voltage is greatest.
+
+The lab uses idealised models. The AQA practical endorsement requires hands-on work with real apparatus.
+
+## Checks for contributors
+
+Run the tests from the repository root with Node.js 20 or later. No additional packages are required.
+
+```sh
+node --test tests/*.test.cjs
+```
+
+The checks cover the physics calculations, lab controls, CSV export, links, guide page count, transcript timings and the presence of audio and video tracks. After changing a film, also play it to check that the narration follows the captions.
+
+## References
+
+This is an independent study resource. The lesson plan follows the [AQA subject specification](https://www.aqa.org.uk/subjects/physics/a-level/physics-7408/specification/subject-content/fields-and-their-consequences-a-level-only) and [practical assessment requirements](https://www.aqa.org.uk/subjects/physics/a-level/physics-7408/specification/practical-assessment).
