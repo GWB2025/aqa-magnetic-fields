@@ -32,7 +32,9 @@ html{font:17px/1.5 var(--sans);color:var(--ink);background:var(--paper);font-var
 body,h1,h2,h3,p,figure{margin:0}
 a{color:var(--teal);text-underline-offset:3px}
 main,header,footer{max-width:1170px;margin:auto;padding:0 32px}
-header{display:flex;gap:20px;align-items:center;padding-top:26px;padding-bottom:22px}
+header{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding-top:26px;padding-bottom:22px}
+.studyLinks{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.89rem;font-weight:600;margin-left:auto}
+section{scroll-margin-top:10rem}
 .logo{width:66px;height:66px;flex:none}
 .eyebrow{font-weight:700;letter-spacing:.115em;font-size:.74rem;color:var(--teal);text-transform:uppercase}
 h1{font:normal clamp(1.9rem,4vw,2.75rem)/1.08 var(--serif);letter-spacing:-.035em}
@@ -86,6 +88,10 @@ figure svg{width:100%;height:auto;display:block}
 .note{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .notebook{display:flex;flex-direction:column;gap:10px}
 .notebook button{min-height:36px;padding:7px 10px;font-size:.82rem}
+.notebook select{font-size:.9rem;padding:6px 9px;min-height:36px}
+.notebook th,.notebook td{padding:8px 5px}
+.notebook .log{min-height:110px}
+.notebook .downloads{margin-top:auto}
 .log{overflow:auto;max-height:235px}
 table{border-collapse:collapse;white-space:nowrap;width:100%;font-size:.86rem}
 th,td{text-align:right;padding:8px 7px;border-bottom:1px solid var(--line)}
@@ -111,7 +117,12 @@ footer p+p{margin-top:8px}
 <body>
 <header>
 <svg aria-hidden="true" viewBox="0 0 60 60" class="logo"><rect width="60" height="60" rx="12" fill="#102944"/><g transform="translate(30 30) rotate(28)" fill="none" stroke-width="2"><g stroke="#8de0cc"><ellipse cy="-9" rx="18" ry="8"/><ellipse rx="18" ry="8"/><ellipse cy="9" rx="18" ry="8"/></g><path d="M0 22 V-22 m-5 6 5-6 5 6" stroke="#ffd0a1" stroke-linecap="round"/></g></svg>
-<div><div class="eyebrow">AQA 7408 &nbsp; / &nbsp; 3.7.5 &nbsp; / &nbsp; Practical lab</div><h1>Magnetic fields</h1></div>
+<div><div class="eyebrow">AQA 7408 &nbsp; / &nbsp; 3.7.5 &nbsp; / &nbsp; Practical lab · v1.1</div><h1>Magnetic fields</h1></div>
+<div class="studyLinks" role="navigation" aria-label="Study materials, open in a new tab">
+<a href="Start-Here.html" target="_blank" rel="noopener">Study sessions</a>
+<a href="Magnetic-Fields-Study-Guide.pdf#page=8" target="_blank" rel="noopener">Worksheet 10</a>
+<a href="Magnetic-Fields-Study-Guide.pdf#page=9" target="_blank" rel="noopener">Worksheet 11</a>
+</div>
 </header>
 <main>
 <noscript>Open this file in a browser with JavaScript enabled to use the simulations.</noscript>
@@ -137,6 +148,7 @@ footer p+p{margin-top:8px}
 <input id="l" type="range" min="10" max="150" step="5" value="100"></div>
 <div class="row"><button id="flip">Reverse current</button><button id="reset10">Reset controls</button></div>
 <div class="stats"><div>Force on wire <strong id="force"></strong></div><div>Balance change <strong class="warm" id="mass"></strong></div></div>
+<p class="small" id="conversion"></p>
 <div class="row"><button class="primary" id="record10">Record reading</button><span role="status" id="msg10"></span></div>
 </div></div>
 <aside class="study">
@@ -186,7 +198,8 @@ footer p+p{margin-top:8px}
 <p>Hold the frequency at 50 Hz and the peak field at 50 µT. Record the peak-to-peak voltage at 0°, 30°, 60°, 90°, 120° and 180°. What changes between 60° and 120°? What stays the same?</p>
 <details><summary>Check the prediction and method</summary>
 <p>The voltages are approximately 3.14, 2.72, 1.57, 0, 1.57 and 3.14 mV. At 120° the waveform has reversed sign relative to 60°, although the peak-to-peak readings agree. Set the cursor at 90° phase to see this reversal. A second oscilloscope channel showing the drive signal would give a phase reference.</p>
-<p>For 0° to 90°, plot peak-to-peak voltage against cos θ. Expect a straight line through zero. Doubling f at a fixed field amplitude doubles the voltage but leaves the peak flux linkage unchanged. In real apparatus, check the drive current as the frequency changes.</p>
+<p>Plot Vpp against |cos θ| using columns F and E of the CSV. Expect a straight line through zero. The signed cosine in column D tells you when the signal reverses. Peak voltage is half the peak-to-peak value.</p>
+<p>Doubling f at a fixed field amplitude doubles the voltage but leaves the peak flux linkage unchanged. In real apparatus, check the drive current as the frequency changes.</p>
 </details>
 </aside>
 <div class="grid" id="recordArea11">
@@ -196,9 +209,10 @@ footer p+p{margin-top:8px}
 <figcaption id="caption11"></figcaption></figure>
 <div class="card notebook" id="log11"></div></div>
 <aside class="study" id="explainG" hidden>
-<div class="line"><span class="title">Compare · 03</span><button id="presetG">Start at 0°</button></div>
+<div class="line"><span class="title">Extension · Generator</span><button id="presetG">Start at 0°</button></div>
 <p>Leave the field steady and rotate the coil. Pause at phase 90°. Why does the emf have its greatest magnitude just as the linkage reaches zero?</p>
-<details><summary>Check the explanation</summary><p>The emf is the negative gradient of the linkage curve. At 90° the linkage is decreasing most rapidly, so the emf reaches its positive peak. At 0° or 180° the tangent to the linkage curve is horizontal and the emf is zero. Compare this with a fixed coil at 90° to the AC field, which has zero linkage throughout the cycle.</p></details>
+<details><summary>Check the explanation</summary><p>The emf is the negative gradient of flux linkage against <strong>time</strong>. Here the horizontal axis shows phase. Convert a phase interval to elapsed time by multiplying the fraction of a cycle by the period. At 50 Hz, 90° takes 5 ms.</p>
+<p>At 90° the linkage decreases most rapidly, so the emf reaches its positive peak. At 0° or 180° the gradient is zero. In practical 11, a fixed coil whose normal is at 90° to the field axis has zero linkage throughout the cycle.</p></details>
 </aside>
 <div class="hint"><h3 id="modelTitle"></h3>
 <p class="eq" id="modelEq"></p>
@@ -207,7 +221,7 @@ footer p+p{margin-top:8px}
 </section>
 </main>
 <footer>
-<p><b>About this lab.</b> These ideal simulations support revision and planning. Real readings have uncertainty, and the practical endorsement requires hands-on work. Your readings stay in this tab until you close or reload it. Use CSV to keep a copy.</p>
+<p><b>About this lab.</b> These ideal simulations support revision and planning. Real readings have uncertainty, and the practical endorsement requires hands-on work. Use Save all CSV in each practical before closing or reloading this tab. Study links open in a separate tab.</p>
 <p>Independent study material based on the <a href="https://www.aqa.org.uk/subjects/physics/a-level/physics-7408/specification/subject-content/fields-and-their-consequences-a-level-only" target="_blank" rel="noopener noreferrer">AQA specification, §3.7.5</a> and <a href="https://filestore.aqa.org.uk/resources/physics/AQA-7407-7408-PHBK.PDF#page=121" target="_blank" rel="noopener noreferrer">AQA practical handbook, experiments 10 and 11</a>. Both links require internet access.</p>
 </footer>
 <script>
@@ -218,6 +232,12 @@ const put=(id,s)=>{$(id).textContent=s};
 const fmt=(x,n=2)=>clean(x).toFixed(n).replace('-','−');
 const sign=(x,n=2)=>(x>0?'+':'')+fmt(x,n);
 const sig=x=>Number(x.toPrecision(4)).toString().replace('-','−');
+const wireDigits=(value, column)=>{
+  if (column<3) return [1,0,0][column];
+  if (column===3) return Math.abs(value*100-Math.round(value*100))>1e-8?3:2;
+  if (!value || Math.abs(value)>=0.1) return 2;
+  return 2-Math.floor(Math.log10(Math.abs(value)));
+};
 const ink='#102944', teal='#00776f', rust='#b64918', muted='#486073', silver='#d4e1e2';
 const line=(x,y,a,b,c,w=1,extra='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="'+c+'" stroke-width="'+w+'" '+extra+'/>';
 const box=(x,y,w,h,col,r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+col+'"/>';
@@ -235,32 +255,98 @@ function diagram(id,content,description){
   $(id).innerHTML=content;
   $(id).setAttribute('aria-label',description);
 }
-const data={10:[],11:[]};
-const cols={10:['I / A','B / mT','ℓ / mm','F / mN','Δm / g'],11:['θ / °','B₀ / µT','f / Hz','cos θ','Vpp / mV']};
-const measure={
-  10:()=>{const a=wire(val('b'),val('i'),val('l'));return [val('i'),val('b'),val('l'),a.force,a.mass]},
-  11:()=>[val('angle'),val('fieldAmp'),val('freq'),clean(Math.cos(radians(val('angle')))),2*readWave().peak]
+const controls={10:['i','b','l','axis'],11:['angle','fieldAmp','freq','phase','angAxis']};
+const notebooks={10:[],11:[]};
+const cols={
+  10:['I / A','B / mT','ℓ / mm','F / mN','Δm / g'],
+  11:['θ / °','B₀ / µT','f / Hz','cos θ','|cos θ|','Vpp / mV']
 };
+const measure={
+  10:()=>{
+    const a=wire(val('b'),val('i'),val('l'));
+    return [val('i'),val('b'),val('l'),a.force,a.mass];
+  },
+  11:()=>{
+    const cos=clean(Math.cos(radians(val('angle'))));
+    return [val('angle'),val('fieldAmp'),val('freq'),cos,Math.abs(cos),2*readWave().peak];
+  }
+};
+const readings=n=>notebooks[n][val('series'+n)-1].rows;
+const settings=n=>controls[n].map(id=>$(id).value);
+
+function saveCSV(n, all) {
+  const number=val('series'+n);
+  const rows=[[...cols[n],n===10?'F / N':'Vpeak / mV']];
+  if(all) rows[0].push('Series');
+  notebooks[n].forEach(({rows:points},index)=>{
+    if(!all && index+1!==number) return;
+    for(const point of points){
+      const extra=n===10?point[3]/1000:point[5]/2;
+      const row=[...point,extra].map(x=>Number(x.toPrecision(8)));
+      if(all) row.push(index+1);
+      rows.push(row);
+    }
+  });
+  const csv=rows.map(row=>row.join(',')).join('\r\n');
+  const uri=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));
+  const a=document.createElement('a');
+  a.href=uri;
+  a.download='AQA-RP'+n+'-simulated-'+(all?'all':'series-'+number)+'.csv';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(uri),4000);
+}
+
 function notebook(n) {
-  $('log'+n).innerHTML='<div class="line"><h3>Readings</h3><div class="row"><button id="undo'+n+'">Undo last</button><button id="save'+n+'">Save CSV</button></div></div>'+
-  '<div class="log"><table><thead><tr>'+cols[n].map(c=>'<th scope="col">'+c+'</th>').join('')+'</tr></thead><tbody id="rows'+n+'"></tbody></table></div><p class="small">The graph shows recorded points for the current control settings. The table keeps every reading, newest first.</p>';
-  $('record'+n).onclick=()=>{data[n].push(measure[n]());fill(n)};
-  $('undo'+n).onclick=()=>{data[n].pop();fill(n)};
-  $('save'+n).onclick=()=>{
-    const rows=[cols[n], ...data[n].map(row=>row.map(x=>Number(x.toPrecision(8))))];
-    const uri=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(row=>row.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
-    const a=document.createElement('a');a.href=uri;a.download='AQA-RP'+n+'-simulated.csv';
-    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(uri),4000);
+  const book=notebooks[n];
+  $('log'+n).innerHTML=
+    '<div class="line"><h3>Readings</h3><div class="row">'+
+    '<select aria-label="Series" id="series'+n+'"></select>'+
+    '<button id="new'+n+'">New series</button><button id="undo'+n+'">Undo last</button></div></div>'+
+    '<div class="log"><table><thead><tr>'+cols[n].map(c=>'<th scope="col">'+c+'</th>').join('')+
+    '</tr></thead><tbody id="rows'+n+'"></tbody></table></div>'+
+    '<div class="downloads row"><button id="save'+n+'">Save series CSV</button>'+
+    '<button id="saveAll'+n+'">Save all CSV</button></div>'+
+    '<p class="small">New series keeps earlier readings. Reset controls changes settings only. The graph filters the selected series by the fixed settings. Save all CSV includes every series for this practical.</p>';
+  const menu=$('series'+n);
+  let selected=0;
+  function remember(){
+    if(selected) book[selected-1].settings=settings(n);
+    if(n===11) stop();
+  }
+  function addSeries(){
+    remember();
+    selected=book.push({rows:[],settings:settings(n)});
+    menu.innerHTML=book.map((_,i)=>'<option value="'+(i+1)+'">Series '+(i+1)+'</option>').join('');
+    menu.value=String(selected);
+    fill(n);
+  }
+  menu.oninput=()=>{
+    remember();
+    selected=Number(menu.value);
+    controls[n].forEach((id,j)=>{$(id).value=book[selected-1].settings[j]});
+    if(n===10) renderWire(); else renderCoil();
+    fill(n);
   };
-  fill(n);
+  $('new'+n).onclick=addSeries;
+  $('record'+n).onclick=()=>{readings(n).push(measure[n]());fill(n)};
+  $('undo'+n).onclick=()=>{readings(n).pop();fill(n)};
+  $('save'+n).onclick=()=>saveCSV(n,false);
+  $('saveAll'+n).onclick=()=>saveCSV(n,true);
+  addSeries();
 }
 function fill(n) {
-  const records=data[n];
-  const digits=n===10?[1,0,0,2,2]:[0,0,0,3,4];
-  $('rows'+n).innerHTML=records.length?[...records].reverse().map(row=>'<tr>'+row.map((x,j)=>'<td>'+fmt(x,digits[j])+'</td>').join('')+'</tr>').join(''):'<tr><td class="empty" colspan="5">Choose a setting and press “Record reading” to add the first point.</td></tr>';
-  $('undo'+n).disabled=$('save'+n).disabled=!records.length;
-  put('msg'+n,records.length?records.length+' recorded':'');
-  if(n===10) plotWire();else plotCoil();
+  const records=readings(n);
+  const cell=(x,j)=>fmt(x,n===10?wireDigits(x,j):[0,0,0,3,3,4][j]);
+  $('rows'+n).innerHTML=records.length
+    ? [...records].reverse().map(row=>'<tr>'+row.map((x,j)=>'<td>'+cell(x,j)+'</td>').join('')+'</tr>').join('')
+    : '<tr><td class="empty" colspan="'+cols[n].length+'">Choose a setting and press “Record reading” to add the first point.</td></tr>';
+  $('series'+n).disabled=notebooks[n].length===1;
+  $('new'+n).disabled=$('undo'+n).disabled=$('save'+n).disabled=!records.length;
+  $('saveAll'+n).disabled=!notebooks[n].some(series=>series.rows.length);
+  put('msg'+n,'Series '+val('series'+n)+' · '+records.length+' recorded');
+  if(n===10) plotWire(); else plotCoil();
 }
 function drawPlot(n,xlabel,ylabel,xmax,ymax,negative,fn,live,records){
   const xmin=negative===true?-xmax:0, ymin=negative?-ymax:0;
@@ -284,18 +370,23 @@ function plotWire(){
   const a=measure[10](), k=['i','b','l'].indexOf(axis);
   const f=x=>{const [i,b,l]=a.map((v,j)=>j===k?x:v);return wire(b,i,l).force};
   const negative=k===0?true:(a[0]<0?-1:false), max=[4,500,150][k], scale=Math.max(1,Math.abs(f(max)));
-  const points=data[10].filter(r=>r.slice(0,3).every((v,j)=>j===k||v===a[j])).map(r=>[r[k],r[3]]);
+  const points=readings(10).filter(r=>r.slice(0,3).every((v,j)=>j===k||v===a[j])).map(r=>[r[k],r[3]]);
   drawPlot(10,['Current / A','Flux density / mT','Length / mm'][k],'Force / mN',max,scale,negative,f,a[k],points);
 }
 function plotCoil(){
   const cos=$('angAxis').value==='cos', max=2*readWave().fullEmf;
-  const points=data[11].filter(r=>r[1]===val('fieldAmp')&&r[2]===val('freq')).map(r=>[cos?Math.abs(r[3]):r[0],r[4]]);
-  drawPlot(11,cos?'|cos θ|':'Angle / °','Peak-to-peak emf / mV',cos?1:180,max,false,x=>max*(cos?x:Math.abs(Math.cos(radians(x)))),cos?Math.abs(measure[11]()[3]):val('angle'),points);
+  const points=readings(11).filter(r=>r[1]===val('fieldAmp')&&r[2]===val('freq')).map(r=>[cos?r[4]:r[0],r[5]]);
+  drawPlot(11,cos?'|cos θ|':'Angle / °','Peak-to-peak emf / mV',cos?1:180,max,false,x=>max*(cos?x:Math.abs(Math.cos(radians(x)))),cos?measure[11]()[4]:val('angle'),points);
+  if(new Set(points.map(([x])=>x.toFixed(8))).size<points.length){
+    $('caption11').textContent+=' Equal readings at the same horizontal position overlap.';
+  }
 }
 function renderWire(){
   const [i,b,l,F,m]=measure[10](), d=Math.sign(F);
   put('iOut',sign(i,1)+' A');put('bOut',b+' mT');put('lOut',l+' mm');
-  put('force',sign(F,2)+' mN');put('mass',sign(m,2)+' g');
+  const display=Math.abs(m)<0.005?0:m;
+  put('force',sign(F,wireDigits(F,3))+' mN');put('mass',sign(m,wireDigits(m,4))+' g');
+  put('conversion',sign(F,wireDigits(F,3))+' mN = '+sign(F/1000,wireDigits(F,3)+3)+' N. The balance display rounds to 0.01 g. The table uses model values.');
   const width=l*1.85+20,left=208-width/2;
   let s=box(0,0,540,267,'#f4f8f8',12)+text(20,25,b?'×   Field into page':'Field off',ink,16,'start',650)+text(517,25,i?'Current '+(i>0?'to right':'to left'):'Current off',rust,16,'end',650);
   if(b){
@@ -307,7 +398,7 @@ function renderWire(){
   s+=box(21,102,360,9,'#d36d32',4)+line(22,104,377,104,'#e59565',2);
   for(const x of [25,380]) s+=box(x-7,96,14,20,ink,3);
   if(i) s+=arrow(i>0?50:107,106,i>0?107:50,106,ink,4);
-  s+=box(51,183,439,14,'#8196a4',4)+box(72,197,397,63,ink,7)+box(238,207,207,43,'#d4ede6',4)+text(342,237,sign(m,2)+' g',ink,26,'middle',600)+text(95,225,'Tared', '#e6f2f4',16,'start')+text(95,244,'balance','#e6f2f4',16,'start');
+  s+=box(51,183,439,14,'#8196a4',4)+box(72,197,397,63,ink,7)+box(238,207,207,43,'#d4ede6',4)+text(342,237,sign(display,2)+' g',ink,26,'middle',600)+text(95,225,'Tared', '#e6f2f4',16,'start')+text(95,244,'balance','#e6f2f4',16,'start');
   s+=box(399,77,35,106,'#acbfcb',4)+box(393,171,47,12,'#61798d',3)+dot(417,106,5.5,rust);
   if(d){
     s+=arrow(206,106,206,106-60*d,teal,5)+arrow(417,106,417,106+61*d,rust,5);
@@ -316,7 +407,7 @@ function renderWire(){
   }else s+=text(461,66,'No force',ink,16);
   const detail=d?'The wire is pushed '+(d>0?'upwards':'downwards')+'. The magnets are pushed '+(d>0?'downwards':'upwards')+', so the balance reading '+(d>0?'increases':'decreases')+'.':'No magnetic force acts. The balance returns to zero.';
   put('wireCaption',detail);
-  diagram('wireSketch',s,detail+' Change '+sign(m,2)+' grams.');
+  diagram('wireSketch',s,detail+' Display '+sign(display,2)+' grams. Model change '+sign(m,wireDigits(m,4))+' grams.');
   plotWire();
 }
 let rotating=false, animation=null;
@@ -374,7 +465,7 @@ function mode(active){
   $('search').setAttribute('aria-pressed',!active);$('rotate').setAttribute('aria-pressed',active);
   for(const id of ['guided11','recordArea11','angWrap','record11','msg11'])$(id).hidden=active;
   $('explainG').hidden=!active;
-  put('geometry',active?'The normal rotates. θ is the phase angle. The field points right throughout the cycle.':'Measure θ from the positive field axis (to the right) to the normal, perpendicular to the coil face.');
+  put('geometry',active?'Generator extension. The normal rotates. θ is the phase angle. The field points right throughout the cycle.':'Practical 11. Measure θ from the fixed positive field axis (right) to the normal, perpendicular to the coil face. The field reverses while the tilt stays fixed.');
   put('fieldLabel',active?'Steady flux density, B':'Peak flux density, B₀');
   put('freqLabel',active?'Rotation frequency, f':'Field frequency, f');
   put('modelTitle',active?'Rotating coil in a steady field':'Fixed coil in an alternating field');
@@ -386,7 +477,13 @@ function show(n){
   stop();
   for(const j of [10,11]){$('pr'+j).hidden=n!==j;$('tab'+j).setAttribute('aria-pressed',j===n)}
 }
-$('tab10').onclick=()=>show(10);$('tab11').onclick=()=>show(11);
+function selectPractical(n){
+  show(n);
+  if(document.location.hash!=='#pr'+n) document.location.hash='#pr'+n;
+}
+const followLink=()=>show(document.location.hash==='#pr11'?11:10);
+$('tab10').onclick=()=>selectPractical(10);$('tab11').onclick=()=>selectPractical(11);
+document.defaultView.addEventListener('hashchange',followLink);
 $('flip').onclick=()=>{$('i').value=-val('i');renderWire()};
 $('reset10').onclick=$('preset10').onclick=()=>{$('i').value=2;$('l').value=100;$('b').value=250;$('axis').value='i';renderWire()};
 for(const id of ['i','b','l','axis'])$(id).oninput=renderWire;
@@ -407,7 +504,7 @@ $('play').onclick=()=>{
   put('play','Pause');animation=requestAnimationFrame(advance);
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
-notebook(10);notebook(11);renderWire();mode(false);
+notebook(10);notebook(11);renderWire();mode(false);followLink();
 </script>
 </body>
 </html>

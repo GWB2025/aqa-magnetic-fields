@@ -12,7 +12,7 @@ const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)]
 
 // Minimal DOM for the lab’s event handlers. Each test starts with fresh controls.
 // These are functional tests. Browser layout and file downloads are outside scope.
-function openLab() {
+function openLab(hash = '') {
   const elements = Object.create(null);
   const downloads = [];
   function register(markup) {
@@ -32,6 +32,8 @@ function openLab() {
   }
   register(html);
   const document = {
+    location: { hash },
+    defaultView: { addEventListener() {} },
     getElementById(id) {
       assert.ok(elements[id], 'Missing element #' + id);
       return elements[id];
@@ -59,7 +61,7 @@ function openLab() {
     }
   }
   return {
-    elements, downloads, checkCharts,
+    elements, downloads, checkCharts, location: document.location,
     click(id) { elements[id].onclick(); },
     move(id, value) {
       elements[id].value = String(value);
@@ -152,5 +154,104 @@ test('CSV exports preserve values and the order of the readings in memory', asyn
   assert.equal(wire.length, 3);
   assert.match(wire[1], /^2,250,100,50,5\.09/);
   assert.match(wire[2], /^-2,250,100,-50,-5\.09/);
-  assert.match(await downloads[1].text(), /90,50,50,0,0$/);
+  assert.match(await downloads[1].text(), /90,50,50,0,0,0,0$/);
 });
+
+test('worksheet links open the requested practical and keep the study links local', () => {
+  for (const [hash, n] of [['#pr11', 11], ['#pr10', 10], ['#unknown', 10]]) {
+    const { elements, click, location } = openLab(hash);
+    assert.equal(elements['pr' + n].hidden, false);
+    assert.equal(elements['pr' + (21 - n)].hidden, true);
+    click('tab' + (21 - n));
+    assert.equal(location.hash, '#pr' + (21 - n));
+  }
+  for (const file of ['Start-Here.html', 'Magnetic-Fields-Study-Guide.pdf#page=8',
+    'Magnetic-Fields-Study-Guide.pdf#page=9']) {
+    assert.ok(html.includes('href="' + file + '"'));
+  }
+  assert.match(html, /v1\.1/);
+});
+
+test('wire readings retain small signals and distinguish the balance resolution', async () => {
+  const { elements, click, move, downloads } = openLab();
+  move('i', 0.1);
+  move('l', 10);
+  move('b', 5);
+  assert.equal(elements.force.textContent, '+0.005 mN');
+  assert.equal(elements.mass.textContent, '+0.000510 g');
+  assert.match(elements.wireSketch.innerHTML, />0\.00 g</);
+  assert.match(elements.conversion.textContent, /0\.000005 N/);
+  assert.match(elements.conversion.textContent, /0\.01 g/);
+  click('record10');
+  click('flip');
+  assert.equal(elements.mass.textContent, '−0.000510 g');
+  click('record10');
+  assert.match(elements.rows10.innerHTML, /−0\.000510/);
+  click('save10');
+  const [header, first, second] = (await downloads[0].text()).split(/\r?\n/);
+  assert.equal(header, 'I / A,B / mT,ℓ / mm,F / mN,Δm / g,F / N');
+  assert.equal(Number(first.split(',')[5]), 5e-6);
+  assert.equal(Number(second.split(',')[5]), -5e-6);
+  move('i', 0);
+  assert.equal(elements.mass.textContent, '0.00 g');
+  assert.equal(elements.force.textContent, '0.00 mN');
+});
+
+test('signed and absolute cosines give opposite polarities but the same amplitude', async () => {
+  const { elements, click, move, downloads } = openLab('#pr11');
+  move('phase', 90);
+  for (const angle of [60, 120]) {
+    move('angle', angle);
+    click('record11');
+  }
+  move('angAxis', 'cos');
+  assert.match(elements.plot11.innerHTML, /\|cos θ\|/);
+  assert.match(elements.caption11.textContent, /overlap/);
+  click('save11');
+  const [header, first, second] = (await downloads[0].text()).split(/\r?\n/);
+  assert.equal(header, 'θ / °,B₀ / µT,f / Hz,cos θ,|cos θ|,Vpp / mV,Vpeak / mV');
+  assert.equal(first, '60,50,50,0.5,0.5,1.5707963,0.78539816');
+  assert.equal(second, '120,50,50,-0.5,0.5,1.5707963,0.78539816');
+});
+
+for (const n of [10, 11]) {
+  test('RP' + n + ' keeps earlier series separate, restorable and exportable', async () => {
+    const { elements, click, move, downloads } = openLab('#pr' + n);
+    const [slider, value, axis, mode] = n === 10
+      ? ['b', 450, 'axis', 'b'] : ['angle', 120, 'angAxis', 'cos'];
+    assert.ok(elements['new' + n].disabled);
+    assert.ok(elements['saveAll' + n].disabled);
+    move(slider, value);
+    move(axis, mode);
+    click('record' + n);
+    click('new' + n);
+    assert.equal(elements['series' + n].value, '2');
+    assert.equal(elements[slider].value, String(value));
+    assert.ok(elements['save' + n].disabled);
+    assert.ok(elements['undo' + n].disabled);
+    assert.ok(!elements['saveAll' + n].disabled);
+    assert.match(elements['caption' + n].textContent, /0 recorded/);
+    click('reset' + n);
+    click('record' + n);
+    click('reset' + n);
+    assert.ok(!elements['save' + n].disabled);
+    click('save' + n);
+    click('saveAll' + n);
+    move('series' + n, 1);
+    assert.equal(elements[slider].value, String(value));
+    assert.equal(elements[axis].value, mode);
+    assert.match(elements['caption' + n].textContent, /1 recorded/);
+    click('save' + n);
+    const [current, all, original] = await Promise.all(downloads.map(d => d.text()));
+    const [header, second] = current.split(/\r?\n/);
+    const first = original.split(/\r?\n/)[1];
+    assert.notEqual(first, second);
+    assert.deepEqual(all.split(/\r?\n/), [header + ',Series', first + ',1', second + ',2']);
+    click('undo' + n);
+    assert.equal(elements['save' + n].disabled, true);
+    assert.equal(elements['saveAll' + n].disabled, false);
+    move('series' + n, 2);
+    assert.match(elements['caption' + n].textContent, /1 recorded/);
+    assert.ok(elements['saveAll' + (21 - n)].disabled);
+  });
+}

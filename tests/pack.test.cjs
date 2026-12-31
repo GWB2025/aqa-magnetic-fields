@@ -102,3 +102,59 @@ test('GitHub Pages serves all three sessions at the project root', () => {
     assert.ok(new URL(url, base).href.startsWith(base), 'Outside project ' + url);
   }
 });
+
+test('session navigation reaches every lesson and the self-assessment', () => {
+  for (const id of ['session-1', 'session-2', 'session-3', 'test']) {
+    assert.equal(start.split('id="' + id + '"').length - 1, 1, 'Missing or duplicate ' + id);
+    assert.ok(start.includes('href="#' + id + '"'), 'No shortcut to ' + id);
+  }
+});
+
+test('each practical links to its own live controls and matching worksheet', () => {
+  for (const [i, number] of [10, 11].entries()) {
+    const session = sessions[i];
+    const destination = 'Magnetic-Fields-Lab.html#pr' + number;
+    assert.ok(session.includes('href="' + destination + '"'), destination);
+    assert.ok(lab.includes('id="pr' + number + '"'));
+    assert.ok(session.includes('href="' + guide + '#page=' + (8 + i) + '"'));
+  }
+  assert.match(lab, /href="Start-Here\.html(?:#[^"]*)?"/);
+  assert.match(lab, /href="Magnetic-Fields-Study-Guide\.pdf#page=8"/);
+  assert.match(lab, /href="Magnetic-Fields-Study-Guide\.pdf#page=9"/);
+});
+
+test('the guide links to the study site, all three lessons and both experiments', () => {
+  const pdf = read(guide).toString('latin1');
+  const site = 'https://gwb2025.github.io/aqa-magnetic-fields/';
+  const paths = ['', '#session-1', '#session-2', '#session-3',
+    'Magnetic-Fields-Lab.html', 'Magnetic-Fields-Lab.html#pr10', 'Magnetic-Fields-Lab.html#pr11'];
+  for (const path of paths) {
+    assert.ok(pdf.includes('/URI (' + site + path + ')'), 'Missing public route ' + site + path);
+  }
+});
+
+test('the narrated films have a one-minute timeline and load metadata before media', () => {
+  for (const film of films) {
+    const data = read(film);
+    const header = data.indexOf('mvhd');
+    assert.ok(header > 0 && data.indexOf('moov') < data.indexOf('mdat'), film);
+    const version = data[header + 4];
+    assert.ok(version === 0 || version === 1);
+    const timeScale = data.readUInt32BE(header + (version === 1 ? 24 : 16));
+    const ticks = version === 1
+      ? Number(data.readBigUInt64BE(header + 28)) : data.readUInt32BE(header + 20);
+    // The container may include up to a frame of encoder padding.
+    assert.ok(Math.abs(ticks / timeScale - 60) < 1 / 15, film);
+    assert.ok(data.includes('Frederick Surrey') && data.includes('elevenlabs.io'), film);
+  }
+});
+
+test('the search coil comparison distinguishes peak from peak-to-peak voltage', () => {
+  const session = sessions[1];
+  assert.match(session, /normal[^.]*90°/);
+  assert.doesNotMatch(session, /Does adding more turns/);
+  const peak = 2 * Math.PI * 50 * 1000 * 1e-4 * 50e-6 * Math.cos(Math.PI / 3) * 1000;
+  for (const value of [peak.toFixed(3), (2 * peak).toFixed(2)]) {
+    assert.ok(session.includes(value + ' mV'), 'Missing reading ' + value);
+  }
+});
