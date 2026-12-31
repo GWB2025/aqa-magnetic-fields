@@ -90,3 +90,15 @@ test('all MP4s contain audio and video metadata and complete media data boxes', 
     assert.ok(metadata.includes('vide') && metadata.includes('soun'), name);
   }
 });
+
+test('GitHub Pages serves all three sessions at the project root', () => {
+  const files = readdirSync(root);
+  assert.ok(files.includes('index.html'), 'Missing GitHub Pages homepage');
+  assert.ok(files.includes('.nojekyll'), 'Serve the static files unchanged');
+  assert.equal(read('index.html').toString(), start, 'Keep both entry points in sync');
+  for (const [, url] of start.matchAll(/(?:src|href)="([^"]+)"/g)) {
+    const base = 'https://gwb2025.github.io/aqa-magnetic-fields/';
+    if (url.startsWith('https://')) continue;
+    assert.ok(new URL(url, base).href.startsWith(base), 'Outside project ' + url);
+  }
+});

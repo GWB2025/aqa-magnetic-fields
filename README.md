@@ -1,8 +1,10 @@
 # Magnetic fields
 
-An offline study pack for **AQA A-level Physics 7408, section 3.7.5**. Three one-minute films introduce six topics. The 16-page guide develops the calculations, and the interactive lab lets you test predictions for required practicals 10 and 11.
+[**Open the study site and watch the films**](https://gwb2025.github.io/aqa-magnetic-fields/)
 
-## Start here
+An online and offline study pack for **AQA A-level Physics 7408, section 3.7.5**. Three one-minute films introduce six topics. The 16-page guide develops the calculations, and the interactive lab lets you test predictions for required practicals 10 and 11.
+
+## Study offline
 
 1. [Download the study pack as a ZIP](https://github.com/GWB2025/aqa-magnetic-fields/archive/refs/heads/main.zip) and extract the whole folder.
 2. Open **Start-Here.html** in your browser. Keep the videos, lab and PDF alongside it so that the links work.
@@ -30,6 +32,8 @@ Open **Magnetic-Fields-Lab.html** locally. Choose **Record reading** to build a 
 The lab uses idealised models. The AQA practical endorsement requires hands-on work with real apparatus.
 
 ## Checks for contributors
+
+GitHub Pages serves the root of `main`. After editing `Start-Here.html`, copy it to `index.html` so the online and offline lessons stay in sync.
 
 Run the tests from the repository root with Node.js 20 or later. No additional packages are required.
 
